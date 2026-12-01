@@ -1,0 +1,153 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AD AI - Personal Assistant</title>
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;background:#080811;color:white;
+ font-family:Arial,sans-serif;min-height:100vh;
+ background-image:radial-gradient(ellipse at 50% 0%,#34205e 0%,transparent 55%);
+}
+header{
+ padding:20px;display:flex;align-items:center;
+ justify-content:space-between;border-bottom:1px solid #ffffff15;
+}
+.logo{font-size:25px;font-weight:900;letter-spacing:2px}
+.logo span{color:#b58aff}
+.status{font-size:12px;color:#8df5c2}
+main{max-width:760px;margin:auto;padding:24px 16px}
+.hero{text-align:center;padding:35px 10px 25px}
+.orb{
+ width:105px;height:105px;border-radius:50%;margin:0 auto 22px;
+ background:radial-gradient(circle at 35% 30%,#fff,#b58aff 25%,#6026c9 60%,#160c30);
+ box-shadow:0 0 35px #9255ff99,0 0 85px #6026c966;
+ animation:float 3s ease-in-out infinite;
+}
+@keyframes float{50%{transform:translateY(-9px);box-shadow:0 0 55px #a879ff}}
+h1{font-size:35px;margin:8px 0}
+h1 span{color:#b58aff}
+.sub{color:#aaa;font-size:14px}
+#chat{
+ min-height:250px;max-height:48vh;overflow-y:auto;
+ display:flex;flex-direction:column;gap:13px;padding:10px 2px;
+}
+.msg{
+ padding:14px 16px;border-radius:17px;max-width:88%;
+ line-height:1.55;white-space:pre-wrap;font-size:15px;
+}
+.user{align-self:flex-end;background:linear-gradient(120deg,#6636bd,#9259e8)}
+.bot{align-self:flex-start;background:#171725;border:1px solid #ffffff12}
+.inputbox{
+ display:flex;gap:9px;padding:10px;background:#171725;
+ border:1px solid #ffffff20;border-radius:20px;
+ position:sticky;bottom:10px;
+}
+input{
+ flex:1;min-width:0;background:transparent;border:0;
+ outline:0;color:white;font-size:15px;padding:10px;
+}
+button{
+ border:0;border-radius:14px;background:#8d58e8;
+ color:white;padding:12px 15px;font-weight:bold;
+ cursor:pointer;
+}
+button:disabled{opacity:.5}
+.tools{display:flex;justify-content:center;gap:10px;margin-top:13px}
+.tools button{background:#201b32;border:1px solid #ffffff18}
+footer{text-align:center;color:#777;font-size:11px;padding:25px}
+</style>
+</head>
+<body>
+<header>
+ <div class="logo">AD <span>AI</span></div>
+ <div class="status">● ONLINE</div>
+</header>
+
+<main>
+ <section class="hero">
+  <div class="orb"></div>
+  <h1>Meet <span>AD AI</span></h1>
+  <div class="sub">Your intelligent personal assistant</div>
+ </section>
+
+ <section id="chat">
+  <div class="msg bot">नमस्ते! मैं AD AI हूँ। आज मैं आपकी क्या मदद कर सकता हूँ?</div>
+ </section>
+
+ <div class="inputbox">
+  <input id="message" placeholder="Ask anything..." autocomplete="off">
+  <button id="send" onclick="sendMessage()">➤</button>
+ </div>
+
+ <div class="tools">
+  <button onclick="startVoice()">🎙 Voice</button>
+  <button onclick="clearChat()">＋ New Chat</button>
+ </div>
+</main>
+<footer>AD AI · Made with imagination</footer>
+
+<script>
+const API = "https://ad-ai-new.onrender.com/chat";
+const chat = document.getElementById("chat");
+const input = document.getElementById("message");
+const send = document.getElementById("send");
+
+function addMessage(text,who){
+ const el=document.createElement("div");
+ el.className="msg "+who;
+ el.textContent=text;
+ chat.appendChild(el);
+ chat.scrollTop=chat.scrollHeight;
+ return el;
+}
+
+async function sendMessage(){
+ const message=input.value.trim();
+ if(!message)return;
+ input.value="";
+ addMessage(message,"user");
+ send.disabled=true;
+ const loading=addMessage("AD AI सोच रहा है...","bot");
+ try{
+  const res=await fetch(API,{
+   method:"POST",
+   headers:{"Content-Type":"application/json"},
+   body:JSON.stringify({message})
+  });
+  const data=await res.json();
+  if(!res.ok)throw new Error(data.detail||"Server error");
+  loading.textContent=data.reply||"कोई जवाब नहीं मिला।";
+ }catch(e){
+  loading.textContent="कनेक्शन में समस्या है: "+e.message;
+ }
+ send.disabled=false;
+ input.focus();
+}
+
+input.addEventListener("keydown",e=>{
+ if(e.key==="Enter")sendMessage();
+});
+
+function clearChat(){
+ chat.innerHTML="";
+ addMessage("नई बातचीत शुरू करें। मैं AD AI हूँ!","bot");
+}
+
+function startVoice(){
+ const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+ if(!SR){alert("इस ब्राउज़र में Voice Recognition उपलब्ध नहीं है।");return;}
+ const recognition=new SR();
+ recognition.lang="hi-IN";
+ recognition.onresult=e=>{
+  input.value=e.results[0][0].transcript;
+  sendMessage();
+ };
+ recognition.start();
+}
+</script>
+</body>
+</html>
